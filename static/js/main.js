@@ -15,6 +15,7 @@ const elements = {
     clearSearch: document.getElementById('clear-search'),
     filterBtns: document.querySelectorAll('.filter-btn'),
     resetFiltersBtn: document.getElementById('reset-filters-btn'),
+    exportCsvBtn: document.getElementById('export-csv-btn'),
     metricTotal: document.querySelector('#metric-total .metric-value'),
     metricFeatures: document.querySelector('#metric-features .metric-value'),
     metricFixes: document.querySelector('#metric-fixes .metric-value'),
@@ -32,6 +33,11 @@ function setupEventListeners() {
     // Refresh Button Click
     elements.refreshBtn.addEventListener('click', () => {
         fetchReleases(true);
+    });
+
+    // Export CSV Click
+    elements.exportCsvBtn.addEventListener('click', () => {
+        exportToCsv();
     });
 
     // Search Input Logic
@@ -94,6 +100,7 @@ async function fetchReleases(forceRefresh = false) {
     elements.emptyState.style.display = 'none';
     elements.refreshIcon.classList.add('spin');
     elements.refreshBtn.disabled = true;
+    elements.exportCsvBtn.disabled = true;
 
     const url = `/api/releases${forceRefresh ? '?refresh=true' : ''}`;
 
@@ -118,6 +125,7 @@ async function fetchReleases(forceRefresh = false) {
         // Stop loader / spin refresh icon
         elements.refreshIcon.classList.remove('spin');
         elements.refreshBtn.disabled = false;
+        elements.exportCsvBtn.disabled = (allReleases.length === 0);
         elements.mainLoader.style.display = 'none';
     }
 }
@@ -231,6 +239,9 @@ function renderReleases() {
                 cardEl.innerHTML = `
                     <div class="card-header">
                         <span class="category-tag ${tagClass}">${update.type}</span>
+                        <button class="copy-card-btn" title="Copy Content" onclick="copyCardText(this)">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
                     </div>
                     <div class="card-content">
                         ${update.content}
@@ -267,4 +278,87 @@ function showErrorState(message) {
     icon.style.color = '#ef4444';
     heading.innerText = 'Failed to Load Updates';
     paragraph.innerText = message || 'An error occurred while communicating with the server.';
+}
+
+// Copy Card Text to Clipboard
+window.copyCardText = function(btn) {
+    const card = btn.closest('.update-card');
+    const contentEl = card.querySelector('.card-content');
+    const text = contentEl.innerText.trim();
+    
+    navigator.clipboard.writeText(text).then(() => {
+        const icon = btn.querySelector('i');
+        icon.className = 'fa-solid fa-check';
+        btn.classList.add('copied');
+        
+        setTimeout(() => {
+            icon.className = 'fa-regular fa-copy';
+            btn.classList.remove('copied');
+        }, 2000);
+    }).catch(err => {
+        console.error('Failed to copy text: ', err);
+    });
+};
+
+// Filter updates helper for CSV Export
+function getFilteredUpdates() {
+    const matched = [];
+    allReleases.forEach(entry => {
+        entry.updates.forEach(update => {
+            const typeLower = update.type.toLowerCase();
+            const contentLower = update.content.toLowerCase();
+            
+            let categoryMatch = false;
+            if (currentFilter === 'all') categoryMatch = true;
+            else if (currentFilter === 'feature' && typeLower.includes('feature')) categoryMatch = true;
+            else if (currentFilter === 'changed' && typeLower.includes('change')) categoryMatch = true;
+            else if (currentFilter === 'fixed' && typeLower.includes('fix')) categoryMatch = true;
+            else if (currentFilter === 'deprecated' && typeLower.includes('deprecat')) categoryMatch = true;
+            
+            let searchMatch = true;
+            if (searchQuery) {
+                searchMatch = contentLower.includes(searchQuery) || typeLower.includes(searchQuery) || entry.date.toLowerCase().includes(searchQuery);
+            }
+            
+            if (categoryMatch && searchMatch) {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = update.content;
+                const plainContent = tempDiv.innerText || tempDiv.textContent || '';
+                
+                matched.push({
+                    date: entry.date,
+                    type: update.type,
+                    content: plainContent.trim()
+                });
+            }
+        });
+    });
+    return matched;
+}
+
+// Export matched entries to CSV
+function exportToCsv() {
+    const dataToExport = getFilteredUpdates();
+    if (dataToExport.length === 0) return;
+    
+    let csvContent = 'Date,Type,Details\n';
+    
+    dataToExport.forEach(row => {
+        const escapedDate = `"${row.date.replace(/"/g, '""')}"`;
+        const escapedType = `"${row.type.replace(/"/g, '""')}"`;
+        const escapedContent = `"${row.content.replace(/"/g, '""')}"`;
+        csvContent += `${escapedDate},${escapedType},${escapedContent}\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    const timestamp = new Date().toISOString().slice(0, 10);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `bigquery_release_notes_${currentFilter}_${timestamp}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
