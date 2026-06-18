@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Brand Header -->
+        <header class="main-header">
+            <div class="brand">
+                <div class="logo-container">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <span class="logo-pulse"></span>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <p class="subtitle">Release Notes Explorer</p>
+                </div>
+            </div>
+            
+            <!-- Quick Info/Status -->
+            <div class="header-actions">
+                <span class="cache-status" id="cache-time">Loading...</span>
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate spinner-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Analytics/Metrics Strip -->
+        <section class="dashboard-metrics">
+            <div class="metric-card" id="metric-total">
+                <div class="metric-icon features"><i class="fa-solid fa-rocket"></i></div>
+                <div class="metric-info">
+                    <h3 class="metric-value">-</h3>
+                    <p class="metric-label">Total Updates</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-features">
+                <div class="metric-icon feat"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="metric-info">
+                    <h3 class="metric-value">-</h3>
+                    <p class="metric-label">Features</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-fixes">
+                <div class="metric-icon fix"><i class="fa-solid fa-bug-slash"></i></div>
+                <div class="metric-info">
+                    <h3 class="metric-value">-</h3>
+                    <p class="metric-label">Fixes / Issues</p>
+                </div>
+            </div>
+            <div class="metric-card" id="metric-changes">
+                <div class="metric-icon change"><i class="fa-solid fa-sliders"></i></div>
+                <div class="metric-info">
+                    <h3 class="metric-value">-</h3>
+                    <p class="metric-label">Changes & Others</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls Area (Search & Filter) -->
+        <section class="controls-panel">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search updates (e.g. storage, json, external tables)..." autocomplete="off">
+                <button id="clear-search" class="clear-btn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="filter-wrapper">
+                <span class="filter-label">Filter Type:</span>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="feature">Features</button>
+                    <button class="filter-btn" data-filter="changed">Changes</button>
+                    <button class="filter-btn" data-filter="fixed">Fixes</button>
+                    <button class="filter-btn" data-filter="deprecated">Deprecated</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Area: Timeline -->
+        <main class="timeline-container">
+            <div class="loading-state" id="main-loader">
+                <div class="glitch-spinner"></div>
+                <p>Fetching latest BigQuery release notes...</p>
+            </div>
+            
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <i class="fa-regular fa-folder-open empty-icon"></i>
+                <h3>No updates found</h3>
+                <p>Try resetting the filters or modifying your search query.</p>
+                <button class="btn btn-secondary" id="reset-filters-btn">Clear all filters</button>
+            </div>
+
+            <div class="timeline" id="timeline" style="display: none;">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Explorer &bull; Built with Flask, vanilla HTML/CSS/JS</p>
+        </footer>
+    </div>
+
+    <!-- Modal for entry details (if needed) -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Release Details</h2>
+                <button class="close-modal-btn" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
