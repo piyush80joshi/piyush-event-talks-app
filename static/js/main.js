@@ -16,6 +16,7 @@ const elements = {
     filterBtns: document.querySelectorAll('.filter-btn'),
     resetFiltersBtn: document.getElementById('reset-filters-btn'),
     exportCsvBtn: document.getElementById('export-csv-btn'),
+    themeToggleBtn: document.getElementById('theme-toggle-btn'),
     metricTotal: document.querySelector('#metric-total .metric-value'),
     metricFeatures: document.querySelector('#metric-features .metric-value'),
     metricFixes: document.querySelector('#metric-fixes .metric-value'),
@@ -24,6 +25,7 @@ const elements = {
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     fetchReleases();
     setupEventListeners();
 });
@@ -38,6 +40,11 @@ function setupEventListeners() {
     // Export CSV Click
     elements.exportCsvBtn.addEventListener('click', () => {
         exportToCsv();
+    });
+
+    // Theme Toggle Click
+    elements.themeToggleBtn.addEventListener('click', () => {
+        toggleTheme();
     });
 
     // Search Input Logic
@@ -362,3 +369,28 @@ function exportToCsv() {
     link.click();
     document.body.removeChild(link);
 }
+
+// Initialize Theme from LocalStorage
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        const icon = elements.themeToggleBtn.querySelector('i');
+        icon.className = 'fa-solid fa-sun';
+    }
+}
+
+// Toggle light/dark theme preference
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-theme');
+    const icon = elements.themeToggleBtn.querySelector('i');
+    
+    if (isLight) {
+        icon.className = 'fa-solid fa-sun';
+        localStorage.setItem('theme', 'light');
+    } else {
+        icon.className = 'fa-solid fa-moon';
+        localStorage.setItem('theme', 'dark');
+    }
+}
+
